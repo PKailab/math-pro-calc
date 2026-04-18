@@ -1,0 +1,41 @@
+name: Build from Zip
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extracting Project
+        run: |
+          sudo apt-get install unzip
+          unzip project.zip -d .
+          # यह पक्का करने के लिए कि index.html कहाँ है
+          ls -R
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install and Build
+        run: |
+          npm install
+          npm run build  # यह आपकी 'dist' फोल्डर बनाएगा
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist # अगर आपकी बिल्ड 'build' फोल्डर में आती है तो यहाँ build लिखें
+
+      - name: Deploy Site
+        uses: actions/deploy-pages@v4
